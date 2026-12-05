@@ -19,10 +19,10 @@ function getEnvFallbackConfig() {
     dailyGroupKey: process.env.DAILY_GROUP_KEY || 'GPV5.1',
     dailyJsonUrl:
       process.env.DAILY_JSON_URL ||
-      'https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json',
+      'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv-region.json',
     dailyPngUrl:
       process.env.DAILY_PNG_URL ||
-      'https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png',
+      'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png',
     dailyThreadId: process.env.DAILY_THREAD_ID,
     threadId: process.env.THREAD_ID,
 
@@ -60,7 +60,6 @@ function getEnvFallbackConfig() {
         ? parsedJsonMaxAgeHours
         : 24,
     requireNonYesValues: process.env.DAILY_REQUIRE_NON_YES_VALUES !== 'false',
-    sendTodayInitial: process.env.DAILY_SEND_TODAY_INITIAL === 'true',
     timezone: process.env.TIMEZONE || 'Europe/Kyiv',
   };
 }
@@ -87,7 +86,6 @@ function mergeWithEnvFallback(dbConfig, schedule) {
       : envConfig.jsonMaxAgeHours,
     requireNonYesValues:
       schedule?.requireNonYesValues ?? envConfig.requireNonYesValues,
-    sendTodayInitial: schedule?.sendTodayInitial ?? envConfig.sendTodayInitial,
     timezone: schedule?.timezone ?? envConfig.timezone,
 
     contactId: dbConfig.id,

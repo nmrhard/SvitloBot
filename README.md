@@ -116,7 +116,7 @@ Scheduler працює у часовій зоні `TIMEZONE` (рекомендо
 - Відстежує зміни у даних для поточної дати (today).
 - Якщо вчора обіцяли "без відключень", а сьогодні з'явилися відключення — **надсилає попередження** з поміткою `⚠️ ЗМІНЕНО - з'явилися відключення!`
 - Якщо відключення скасували (всі години стали `yes`) — надсилає повідомлення про скасування.
-- Для увімкнення відправки початкового графіка на сьогодні встановіть `DAILY_SEND_TODAY_INITIAL=true`.
+- Якщо графік на сьогодні вчора ввечері вже надсилався як «на завтра», опівночі дубль не приходить. Якщо ж про цю дату бот ще не повідомляв (наприклад, стан у БД очищено), надсилається `Графік відключень на DD.MM.YYYY`.
 
 ## Приклад `.env`
 
@@ -130,16 +130,15 @@ DAILY_THREAD_ID=114
 
 TIMEZONE=Europe/Kyiv
 
-DAILY_JSON_URL=https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json
+DAILY_JSON_URL=https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv-region.json
 DAILY_GROUP_KEY=GPV5.1
-DAILY_PNG_URL=https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png
+DAILY_PNG_URL=https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png
 
 DAILY_CHECK_START_HOUR=20
 DAILY_CHECK_START_MINUTE=0
 DAILY_CHECK_END_HOUR=0
 DAILY_CHECK_END_MINUTE=0
 DAILY_CHECK_INTERVAL_MINUTES=30
-DAILY_SEND_TODAY_INITIAL=false
 
 MONITOR_WEBHOOK_SECRET=long_random_string
 

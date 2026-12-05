@@ -50,7 +50,6 @@ Authorization: Bearer <firebase_id_token>
           "timezone": "Europe/Kyiv",
           "jsonMaxAgeHours": "24.00",
           "requireNonYesValues": true,
-          "sendTodayInitial": false,
           "isActive": true,
           "createdAt": "2026-03-09T20:00:00.000Z",
           "updatedAt": "2026-03-09T20:00:00.000Z"
@@ -238,7 +237,6 @@ Authorization: Bearer <firebase_id_token>
       "timezone": "Europe/Kyiv",
       "jsonMaxAgeHours": "24.00",
       "requireNonYesValues": true,
-      "sendTodayInitial": false,
       "isActive": true,
       "createdAt": "2026-03-09T20:00:00.000Z",
       "updatedAt": "2026-03-09T20:00:00.000Z",
@@ -278,7 +276,6 @@ Authorization: Bearer <firebase_id_token>
     "timezone": "Europe/Kyiv",
     "jsonMaxAgeHours": "24.00",
     "requireNonYesValues": true,
-    "sendTodayInitial": false,
     "isActive": true,
     "createdAt": "2026-03-09T20:00:00.000Z",
     "updatedAt": "2026-03-09T20:00:00.000Z",
@@ -312,7 +309,6 @@ Content-Type: application/json
   "timezone": "Europe/Kyiv",
   "jsonMaxAgeHours": 24,
   "requireNonYesValues": true,
-  "sendTodayInitial": false,
   "isActive": true
 }
 ```
@@ -326,7 +322,6 @@ Content-Type: application/json
 - `timezone` (string, default: "Europe/Kyiv") - Часова зона
 - `jsonMaxAgeHours` (number, default: 24) - Макс. вік JSON для свіжості
 - `requireNonYesValues` (boolean, default: true) - Чи потрібні non-yes значення
-- `sendTodayInitial` (boolean, default: false) - Надсилати початковий графік на сьогодні
 - `isActive` (boolean, default: true) - Активність розкладу
 
 **Response:** `201 Created`
@@ -484,7 +479,6 @@ interface Schedule {
   timezone: string;
   jsonMaxAgeHours: number;
   requireNonYesValues: boolean;
-  sendTodayInitial: boolean;
   isActive: boolean;
 }
 
