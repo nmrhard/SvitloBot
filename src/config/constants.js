@@ -11,11 +11,11 @@ const TG_BOT_URL = `https://api.telegram.org/bot${API_TOKEN}`;
 
 const DAILY_PNG_URL =
   process.env.DAILY_PNG_URL ||
-  'https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png';
+  'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png';
 
 const DAILY_JSON_URL =
   process.env.DAILY_JSON_URL ||
-  'https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json';
+  'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv-region.json';
 const DAILY_GROUP_KEY = process.env.DAILY_GROUP_KEY || 'GPV5.1';
 
 const parsedCheckStartHour = Number(process.env.DAILY_CHECK_START_HOUR);
@@ -75,12 +75,17 @@ const TIMEZONE = process.env.TIMEZONE || 'Europe/Kyiv';
 const GITHUB_DISPATCH_TOKEN = process.env.GITHUB_DISPATCH_TOKEN;
 const GITHUB_REPO = process.env.GITHUB_REPO;
 // DTEK publishes reason with a delay, so scraper reruns until reason is found
-const parsedReasonCheckIntervalMinutes = Number(process.env.OUTAGE_REASON_CHECK_INTERVAL_MINUTES);
+const parsedReasonCheckIntervalMinutes = Number(
+  process.env.OUTAGE_REASON_CHECK_INTERVAL_MINUTES,
+);
 const OUTAGE_REASON_CHECK_INTERVAL_MINUTES =
-  Number.isFinite(parsedReasonCheckIntervalMinutes) && parsedReasonCheckIntervalMinutes > 0
+  Number.isFinite(parsedReasonCheckIntervalMinutes) &&
+  parsedReasonCheckIntervalMinutes > 0
     ? parsedReasonCheckIntervalMinutes
     : 10;
-const parsedReasonMaxWaitMinutes = Number(process.env.OUTAGE_REASON_MAX_WAIT_MINUTES);
+const parsedReasonMaxWaitMinutes = Number(
+  process.env.OUTAGE_REASON_MAX_WAIT_MINUTES,
+);
 const OUTAGE_REASON_MAX_WAIT_MINUTES =
   Number.isFinite(parsedReasonMaxWaitMinutes) && parsedReasonMaxWaitMinutes > 0
     ? parsedReasonMaxWaitMinutes
