@@ -51,6 +51,20 @@ function buildScheduleJson(
   };
 }
 
+// Yesterday's evening check already announced today's graph as "tomorrow"
+function announcedYesterdayStore(dateKey = '2026-02-19') {
+  return {
+    getState: vi.fn(async () => ({
+      missingNoticeDateKey: null,
+      todayDateKey: null,
+      todayHash: null,
+      tomorrowDateKey: dateKey,
+      tomorrowHash: 'announced-hash',
+    })),
+    saveState: vi.fn(async () => {}),
+  };
+}
+
 describe('dailyImageScheduler', () => {
   const fetchMock = vi.fn();
   const fetchPngBinaryMock = vi.fn();
@@ -170,6 +184,7 @@ describe('dailyImageScheduler', () => {
       fetchClient: fetchMock,
       fetchPngBinaryFn: fetchPngBinaryMock,
       now: new Date('2026-02-19T10:00:00Z'),
+      stateStore: announcedYesterdayStore(),
       sendMessageFn: sendMessageMock,
       sendPhotoFn: sendPhotoMock,
     });
@@ -180,6 +195,44 @@ describe('dailyImageScheduler', () => {
     expect(state.lastSentTodayHash).toBeTruthy();
     expect(state.hasSentInitial).toBe(false);
     expect(sendMessageMock).not.toHaveBeenCalled();
+  });
+
+  it('should send today graph when it was never announced before', async () => {
+    // Arrange
+    const state = createDailyState();
+    const stateStore = {
+      getState: vi.fn(async () => ({
+        missingNoticeDateKey: null,
+        todayDateKey: null,
+        todayHash: null,
+        tomorrowDateKey: null,
+        tomorrowHash: null,
+      })),
+      saveState: vi.fn(async () => {}),
+    };
+    fetchMock.mockResolvedValue({
+      json: vi.fn(() =>
+        Promise.resolve(
+          buildScheduleJson(buildFullGroupData('yes'), undefined, buildGroupDataWithOutage()),
+        ),
+      ),
+      ok: true,
+    });
+
+    // Act
+    await processWindowCheck(logger, state, {
+      fetchClient: fetchMock,
+      fetchPngBinaryFn: fetchPngBinaryMock,
+      now: new Date('2026-02-19T10:00:00Z'),
+      sendMessageFn: sendMessageMock,
+      sendPhotoFn: sendPhotoMock,
+      stateStore,
+    });
+
+    // Assert
+    expect(sendPhotoMock).toHaveBeenCalledTimes(1);
+    expect(sendPhotoMock.mock.calls[0][1]).toContain('Графік відключень на 19.02.2026');
+    expect(stateStore.saveState).toHaveBeenCalled();
   });
 
   it('should send updated graph for today flow when hash changes', async () => {
@@ -211,6 +264,7 @@ describe('dailyImageScheduler', () => {
       fetchClient: fetchMock,
       fetchPngBinaryFn: fetchPngBinaryMock,
       now: new Date('2026-02-19T10:00:00Z'),
+      stateStore: announcedYesterdayStore(),
       sendMessageFn: sendMessageMock,
       sendPhotoFn: sendPhotoMock,
     });
@@ -218,6 +272,7 @@ describe('dailyImageScheduler', () => {
       fetchClient: fetchMock,
       fetchPngBinaryFn: fetchPngBinaryMock,
       now: new Date('2026-02-19T10:30:00Z'),
+      stateStore: announcedYesterdayStore(),
       sendMessageFn: sendMessageMock,
       sendPhotoFn: sendPhotoMock,
     });
@@ -246,6 +301,7 @@ describe('dailyImageScheduler', () => {
       fetchClient: fetchMock,
       fetchPngBinaryFn: fetchPngBinaryMock,
       now: new Date('2026-02-19T18:00:00Z'),
+      stateStore: announcedYesterdayStore(),
       sendMessageFn: sendMessageMock,
       sendPhotoFn: sendPhotoMock,
     });
@@ -555,6 +611,7 @@ describe('dailyImageScheduler', () => {
       fetchClient: fetchMock,
       fetchPngBinaryFn: fetchPngBinaryMock,
       now: new Date('2026-02-19T10:00:00Z'),
+      stateStore: announcedYesterdayStore(),
       sendMessageFn: sendMessageMock,
       sendPhotoFn: sendPhotoMock,
     });
@@ -562,6 +619,7 @@ describe('dailyImageScheduler', () => {
       fetchClient: fetchMock,
       fetchPngBinaryFn: fetchPngBinaryMock,
       now: new Date('2026-02-19T10:30:00Z'),
+      stateStore: announcedYesterdayStore(),
       sendMessageFn: sendMessageMock,
       sendPhotoFn: sendPhotoMock,
     });
@@ -569,6 +627,7 @@ describe('dailyImageScheduler', () => {
       fetchClient: fetchMock,
       fetchPngBinaryFn: fetchPngBinaryMock,
       now: new Date('2026-02-19T11:00:00Z'),
+      stateStore: announcedYesterdayStore(),
       sendMessageFn: sendMessageMock,
       sendPhotoFn: sendPhotoMock,
     });
@@ -732,7 +791,6 @@ describe('dailyImageScheduler', () => {
         dailyThreadId: '456',
         jsonMaxAgeHours: 24,
         requireNonYesValues: false,
-        sendTodayInitial: false,
         timezone: 'Europe/Kyiv',
       },
       fetchClient: fetchMock,
@@ -773,7 +831,6 @@ describe('dailyImageScheduler', () => {
       dailyThreadId: '456',
       jsonMaxAgeHours: 24,
       requireNonYesValues: true,
-      sendTodayInitial: false,
       timezone: 'Europe/Kyiv',
     };
 
@@ -903,7 +960,6 @@ describe('dailyImageScheduler', () => {
         dailyThreadId: '456',
         jsonMaxAgeHours: 24,
         requireNonYesValues: false,
-        sendTodayInitial: false,
         timezone: 'Europe/Kyiv',
       },
       fetchClient: fetchMock,

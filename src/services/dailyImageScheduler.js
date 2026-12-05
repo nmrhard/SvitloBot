@@ -490,7 +490,6 @@ async function processWindowCheck(
     dailyThreadId,
     jsonMaxAgeHours,
     requireNonYesValues,
-    sendTodayInitial,
     timezone,
   } = activeConfig;
 
@@ -642,7 +641,8 @@ async function processWindowCheck(
         } else {
           const todayHash = buildGroupHash(today.groupData);
           if (!state.hasSentTodayInitial) {
-            if (sendTodayInitial) {
+            // Already announced yesterday as "tomorrow" graph -> avoid duplicate at midnight
+            if (!wasPromisedNoOutages) {
               const photoPayload = await fetchPngBinaryFn(
                 fetchClient,
                 dailyPngUrl,

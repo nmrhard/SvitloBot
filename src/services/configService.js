@@ -60,7 +60,6 @@ function getEnvFallbackConfig() {
         ? parsedJsonMaxAgeHours
         : 24,
     requireNonYesValues: process.env.DAILY_REQUIRE_NON_YES_VALUES !== 'false',
-    sendTodayInitial: process.env.DAILY_SEND_TODAY_INITIAL === 'true',
     timezone: process.env.TIMEZONE || 'Europe/Kyiv',
   };
 }
@@ -87,7 +86,6 @@ function mergeWithEnvFallback(dbConfig, schedule) {
       : envConfig.jsonMaxAgeHours,
     requireNonYesValues:
       schedule?.requireNonYesValues ?? envConfig.requireNonYesValues,
-    sendTodayInitial: schedule?.sendTodayInitial ?? envConfig.sendTodayInitial,
     timezone: schedule?.timezone ?? envConfig.timezone,
 
     contactId: dbConfig.id,
