@@ -130,9 +130,9 @@ DAILY_THREAD_ID=114
 
 TIMEZONE=Europe/Kyiv
 
-DAILY_JSON_URL=https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json
+DAILY_JSON_URL=https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv-region.json
 DAILY_GROUP_KEY=GPV5.1
-DAILY_PNG_URL=https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png
+DAILY_PNG_URL=https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png
 
 DAILY_CHECK_START_HOUR=20
 DAILY_CHECK_START_MINUTE=0

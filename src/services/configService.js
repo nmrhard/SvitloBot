@@ -19,10 +19,10 @@ function getEnvFallbackConfig() {
     dailyGroupKey: process.env.DAILY_GROUP_KEY || 'GPV5.1',
     dailyJsonUrl:
       process.env.DAILY_JSON_URL ||
-      'https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json',
+      'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv-region.json',
     dailyPngUrl:
       process.env.DAILY_PNG_URL ||
-      'https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png',
+      'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/images/kyiv-region/gpv-5-1-emergency.png',
     dailyThreadId: process.env.DAILY_THREAD_ID,
     threadId: process.env.THREAD_ID,
 
