@@ -14,6 +14,8 @@ export default defineConfig({
       CHAT_ID: 'test-chat-id',
       GITHUB_DISPATCH_TOKEN: '',
       GITHUB_REPO: '',
+      // Webhook adds planned time from this JSON: fail fast instead of real network
+      DAILY_JSON_URL: 'http://127.0.0.1:9/schedule.json',
     },
     coverage: {
       reporter: ['text', 'lcov', 'clover'],

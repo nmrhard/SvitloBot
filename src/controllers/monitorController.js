@@ -1,4 +1,5 @@
 const {
+  getPlannedTimeText,
   isOutageReasonEnabled,
   processStatusChange,
   sendMessage,
@@ -14,7 +15,11 @@ const {
 async function handleMonitorStatus(request, reply) {
   const { monitor_status: status, timestamp: currentTime } = request.body;
 
-  const message = await processStatusChange(status, currentTime, request.log);
+  const statusMessage = await processStatusChange(status, currentTime, request.log);
+  const plannedTimeText = statusMessage
+    ? await getPlannedTimeText(status, currentTime, request.log)
+    : '';
+  const message = plannedTimeText ? `${statusMessage}\n${plannedTimeText}` : statusMessage;
 
   // Skip sending message for stale/out-of-order events
   if (message) {
