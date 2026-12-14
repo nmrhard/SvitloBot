@@ -17,6 +17,35 @@ function buildThreadPayload(threadId) {
 }
 
 /**
+ * Build an error that keeps Telegram's status code and description
+ * @param {object} response - node-fetch Response
+ * @returns {Promise<Error>}
+ */
+async function buildApiError(response) {
+  let details = '';
+  try {
+    details = await response.text();
+  } catch {
+    // body unavailable
+  }
+  const error = new Error(
+    `Telegram API Error: ${response.status} ${response.statusText} ${details}`.trim(),
+  );
+  error.status = response.status;
+  return error;
+}
+
+const SEND_MAX_ATTEMPTS = 3;
+const SEND_RETRY_DELAY_MS = 1500;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Network errors (no status), 429 and 5xx are transient; other 4xx (e.g. bad HTML) are not
+function isRetryable(error) {
+  return !error.status || error.status === 429 || error.status >= 500;
+}
+
+/**
  * Send message to Telegram chat
  * @param {string} message - HTML formatted message
  * @param {object} logger - Fastify logger instance
@@ -27,25 +56,35 @@ function buildThreadPayload(threadId) {
  */
 async function sendMessage(message, logger, options = {}) {
   const { chatId = DEFAULT_CHAT_ID, threadId = DEFAULT_THREAD_ID } = options;
-  try {
-    const response = await fetch(`${TG_BOT_URL}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: message,
-        parse_mode: 'HTML',
-        ...buildThreadPayload(threadId),
-      }),
-    });
+  const body = JSON.stringify({
+    chat_id: chatId,
+    text: message,
+    parse_mode: 'HTML',
+    ...buildThreadPayload(threadId),
+  });
 
-    if (!response.ok) {
-      throw new Error(`Telegram API Error: ${response.statusText}`);
+  for (let attempt = 1; attempt <= SEND_MAX_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(`${TG_BOT_URL}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      });
+
+      if (!response.ok) {
+        throw await buildApiError(response);
+      }
+
+      return await response.json();
+    } catch (error) {
+      const isLast = attempt === SEND_MAX_ATTEMPTS;
+      if (isLast || !isRetryable(error)) {
+        logger?.error({ err: error, attempt }, 'Error sending message');
+        return undefined;
+      }
+      logger?.warn({ err: error, attempt }, 'Retrying sendMessage');
+      await sleep(SEND_RETRY_DELAY_MS * attempt);
     }
-
-    return await response.json();
-  } catch (error) {
-    logger?.error('Error sending message:', error.message);
   }
 }
 
@@ -73,12 +112,12 @@ async function editMessage(messageId, message, logger, options = {}) {
     });
 
     if (!response.ok) {
-      throw new Error(`Telegram API Error: ${response.statusText}`);
+      throw await buildApiError(response);
     }
 
     return await response.json();
   } catch (error) {
-    logger?.error('Error editing message:', error.message);
+    logger?.error({ err: error }, 'Error editing message');
   }
 }
 
@@ -136,12 +175,12 @@ async function sendPhoto(photoInput, caption, logger, options = {}) {
     }
 
     if (!response.ok) {
-      throw new Error(`Telegram API Error: ${response.statusText}`);
+      throw await buildApiError(response);
     }
 
     return await response.json();
   } catch (error) {
-    logger?.error('Error sending photo:', error.message);
+    logger?.error({ err: error }, 'Error sending photo');
   }
 }
 
