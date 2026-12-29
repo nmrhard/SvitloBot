@@ -106,6 +106,25 @@ async function updateStatusRecord(statusRecord, status, currentTime) {
 }
 
 /**
+ * Write the new status without reading the current record first,
+ * so the DB stays up to date even when reads fail
+ * @param {string} status - 'offline' or 'online'
+ * @param {number} currentTime - Current UNIX timestamp
+ * @param {object} logger - Fastify logger instance
+ */
+async function persistStatusBlindly(status, currentTime, logger) {
+  try {
+    await OfflineStatus.upsert({
+      id: 1,
+      offlineStart: status === 'offline' ? currentTime : null,
+      onlineStart: status === 'online' ? currentTime : null,
+    });
+  } catch (error) {
+    logger?.error({ err: error }, 'Failed to persist status change, sending message anyway');
+  }
+}
+
+/**
  * Process status change
  * @param {string} status - 'offline' or 'online'
  * @param {number} currentTime - Current UNIX timestamp
@@ -119,7 +138,8 @@ async function processStatusChange(status, currentTime, logger) {
   } catch (error) {
     // DB unavailable (e.g. quota exceeded): still notify the chat,
     // without duration or stale-event check and without persisting
-    logger?.error({ err: error }, 'Status DB unavailable, sending message without persisting');
+    logger?.error({ err: error }, 'Status DB read failed, sending message without duration');
+    await persistStatusBlindly(status, currentTime, logger);
     return buildStatusMessage(status, currentTime, {});
   }
 
