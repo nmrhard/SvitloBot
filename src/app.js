@@ -76,12 +76,17 @@ async function buildApp() {
 async function start() {
   const fastify = await buildApp();
 
+  // DB outage must not block startup: status messages can still be sent
   try {
     await sequelize.sync();
     fastify.log.info('Database synced');
 
     await restoreReasonLookup(fastify.log);
+  } catch (err) {
+    fastify.log.error({ err }, 'Database unavailable at startup, continuing without it');
+  }
 
+  try {
     await fastify.listen({ port: PORT, host: '0.0.0.0' });
     fastify.log.info(`Server running on http://localhost:${PORT}`);
   } catch (err) {
