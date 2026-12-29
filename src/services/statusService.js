@@ -113,7 +113,15 @@ async function updateStatusRecord(statusRecord, status, currentTime) {
  * @returns {Promise<string|null>} Message to send or null if event is stale
  */
 async function processStatusChange(status, currentTime, logger) {
-  const statusRecord = await getOrCreateStatusRecord();
+  let statusRecord;
+  try {
+    statusRecord = await getOrCreateStatusRecord();
+  } catch (error) {
+    // DB unavailable (e.g. quota exceeded): still notify the chat,
+    // without duration or stale-event check and without persisting
+    logger?.error({ err: error }, 'Status DB unavailable, sending message without persisting');
+    return buildStatusMessage(status, currentTime, {});
+  }
 
   // Skip stale/out-of-order events
   if (!shouldProcessEvent(statusRecord, currentTime)) {
@@ -126,7 +134,11 @@ async function processStatusChange(status, currentTime, logger) {
   logger?.info(`Processing status change: ${status}`, { statusRecord });
 
   const message = buildStatusMessage(status, currentTime, statusRecord);
-  await updateStatusRecord(statusRecord, status, currentTime);
+  try {
+    await updateStatusRecord(statusRecord, status, currentTime);
+  } catch (error) {
+    logger?.error({ err: error }, 'Failed to persist status change, sending message anyway');
+  }
 
   return message;
 }
